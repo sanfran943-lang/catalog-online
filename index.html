@@ -379,7 +379,17 @@
 
   function loadProducts(){
     var src=localStorage.getItem("products");
-    if(src){try{var d=JSON.parse(src);if(Array.isArray(d)&&d.length)PRODUCTS=d;}catch(e){}}
+    var loaded=null;
+    if(src){try{var d=JSON.parse(src);if(Array.isArray(d)&&d.length)loaded=d;}catch(e){}}
+    if(loaded){
+      // Берём фото из встроенного в файл списка, чтобы картинка всегда
+      // приходила с сервера и не пропадала из-за локальной копии.
+      loaded.forEach(function(p){
+        var def=DEFAULT_PRODUCTS.find(function(x){return x.id===p.id;});
+        if(def&&def.img)p.img=def.img;
+      });
+      PRODUCTS=loaded;
+    }
   }
   function saveProducts(){try{localStorage.setItem("products",JSON.stringify(PRODUCTS));}catch(e){}}
 
