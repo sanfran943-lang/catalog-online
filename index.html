@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог — интернет-магазин</title>
+<style>
+  :root{
+    --bg:#f6f4f0;
+    --panel:#ffffff;
+    --ink:#23201c;
+    --muted:#6d675e;
+    --line:#e4dfd6;
+    --accent:#c1502e;
+    --accent-dark:#9e3d20;
+    --accent-soft:#f7e6dc;
+    --ok:#2f7d4f;
+    --radius:14px;
+    --shadow:0 1px 3px rgba(35,32,28,.08),0 10px 30px -18px rgba(35,32,28,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:var(--panel);border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{max-width:1100px;margin:0 auto;padding:12px 20px;
+    display:flex;align-items:center;gap:16px}
+  .brand{font-weight:700;font-size:1.2rem;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+  .brand .dot{width:11px;height:11px;border-radius:3px;background:var(--accent);display:inline-block}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:.75rem;letter-spacing:.5px;text-transform:uppercase}
+  .nav-search{flex:1;max-width:420px;margin-left:auto;position:relative}
+  .nav-search input{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.95rem}
+  .nav-search input:focus{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
+  .cart-btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:.95rem}
+  .cart-btn:hover{border-color:var(--accent)}
+  .cart-count{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;
+    font-size:.72rem;font-weight:700;min-width:19px;height:19px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;display:none}
+  .nav-search input.here-services{background:#fff}
+
+  /* Layout */
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#2a241c,#3f3224);color:#fbf6ee;border-radius:var(--radius);
+    padding:34px 30px;margin-bottom:26px;position:relative;overflow:hidden}
+  .hero h1{margin:0 0 8px;font-size:1.9rem;letter-spacing:-.3px}
+  .hero p{margin:0;color:#d9cfc0;max-width:52ch}
+  .hero .tagline{display:inline-block;margin-top:16px;background:var(--accent);color:#fff;
+    padding:7px 14px;border-radius:99px;font-weight:600;font-size:.85rem}
+  .hero .art{position:absolute;right:20px;bottom:18px;font-size:3.4rem;opacity:.9}
+
+  /* Toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+  .toolbar .cats{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:99px;cursor:pointer;
+    font-size:.9rem;font-weight:500;color:var(--ink);transition:all .15s}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .search-inline{display:flex;gap:8px;margin-left:auto}
+  .search-inline input{padding:8px 12px;border:1px solid var(--line);border-radius:10px;width:170px}
+  .search-inline input:focus{outline:2px solid var(--accent)}
+  .sort{position:relative}
+  .sort select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:.9rem;cursor:pointer}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card .thumb{aspect-ratio:4/3;background:linear-gradient(135deg,#e9e2d6,#ded4c4);position:relative;
+    display:flex;align-items:center;justify-content:center;color:#8a7f6c;font-size:3rem}
+  .card .badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#fff;font-size:.72rem;
+    font-weight:700;padding:4px 9px;border-radius:99px;letter-spacing:.3px}
+  .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+  .card .cat{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .card h3{margin:0 0 6px;font-size:1.02rem;font-weight:650}
+  .card p.desc{margin:0 0 12px;font-size:.86rem;color:var(--muted);flex:1}
+  .card .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .price{font-weight:700;font-size:1.12rem;white-space:nowrap}
+  .price .old{font-size:.8rem;font-weight:500;color:var(--muted);text-decoration:line-through;margin-right:6px}
+  .add{border:none;background:var(--accent);color:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;
+    font-weight:600;font-size:.88rem;transition:background .15s}
+  .add:hover{background:var(--accent-dark)}
+  .add:disabled{background:#c7c1b6;cursor:not-allowed}
+  .contact-btn{width:100%;margin-top:12px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.9rem;transition:all .15s}
+  .contact-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .sold{position:absolute;inset:0;background:rgba(35,32,28,.55);color:#fff;display:flex;align-items:center;
+    justify-content:center;font-weight:700;letter-spacing:1px}
+
+  /* Empty state */
+  .empty{text-align:center;padding:60px 20px;color:var(--muted);display:none}
+  .empty.visible{display:block}
+  .empty .big{font-size:3rem;margin-bottom:10px}
+  .empty .reset{cursor:pointer;color:var(--accent);font-weight:600;background:none;border:none}
+
+  /* Cart drawer */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:var(--panel);z-index:50;
+    transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;
+    box-shadow:-10px 0 40px rgba(0,0,0,.15)}
+  .drawer.open{transform:translateX(0)}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .drawer-head h2{margin:0;font-size:1.15rem}
+  .close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1}
+  .drawer-body{flex:1;overflow:auto;padding:16px 20px}
+  .cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cart-item .t{width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,#e9e2d6,#ded4c4);
+    display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:none}
+  .cart-item .info{flex:1}
+  .cart-item .info .n{font-weight:600;font-size:.92rem}
+  .cart-item .info .c{font-size:.78rem;color:var(--muted)}
+  .qty{display:inline-flex;align-items:center;gap:10px;margin-top:6px}
+  .qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+  .qty button:hover{border-color:var(--accent)}
+  .qty .v{min-width:20px;text-align:center;font-weight:600}
+  .cart-item .sub{font-weight:700;align-self:center;white-space:nowrap;font-size:.95rem}
+  .drawer-foot{border-top:1px solid var(--line);padding:18px 20px}
+  .total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;margin-bottom:14px}
+  .primary-btn{width:100%;border:none;background:var(--accent);color:#fff;padding:14px;border-radius:12px;
+    font-weight:700;font-size:1rem;cursor:pointer}
+  .primary-btn:hover{background:var(--accent-dark)}
+  .primary-btn:disabled{background:#c7c1b6;cursor:not-allowed}
+  .secondary-btn{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:12px;
+    border-radius:12px;font-weight:600;font-size:.95rem;cursor:pointer;margin-top:8px}
+  .empty-cart{text-align:center;color:var(--muted);padding:50px 10px}
+  .empty-cart .big{font-size:2.6rem;margin-bottom:8px}
+
+  /* Checkout */
+  .checkout{padding:16px 20px}
+  .checkout h2{margin:0 0 14px;font-size:1.15rem}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px}
+  .field input,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:.95rem;font-family:inherit}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--accent)}
+  .field textarea{resize:vertical;min-height:70px}
+  .note{font-size:.82rem;color:var(--muted);margin:14px 0 0;background:#fff8f0;border:1px solid #f0e2d0;border-radius:10px;padding:10px 12px}
+  .order-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+    padding:12px 20px;border-radius:12px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .25s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  footer{text-align:center;color:var(--muted);font-size:.82rem;padding:24px 20px 40px}
+  .saved-note{font-size:.85rem;color:var(--muted);text-align:center;display:none;background:#eef6ef;border:1px solid #d6ead9;color:var(--ok);border-radius:10px;padding:16px;margin-top:26px}
+  .saved-note.visible{display:block}
+  /* Admin */
+  .admin-link{background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;
+    font-weight:600;font-size:.9rem;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+  .admin-link:hover{color:var(--ink);border-color:var(--accent)}
+  .admin-panel{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow:auto}
+  .admin-panel.open{display:block}
+  .admin-in{max-width:960px;margin:0 auto;padding:20px}
+  .admin-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .admin-head h1{margin:0;font-size:1.4rem}
+  .admin-head .right{display:flex;gap:8px;align-items:center}
+  .admin-btn{border:none;background:var(--accent);color:#fff;padding:9px 14px;border-radius:10px;font-weight:600;cursor:pointer;font-size:.9rem}
+  .admin-btn:hover{background:var(--accent-dark)}
+  .admin-btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .admin-btn.danger{background:#b3402f}
+  .admin-gate{max-width:360px;margin:80px auto;background:#fff;border:1px solid var(--line);
+    border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);text-align:center}
+  .admin-gate h2{margin:0 0 6px}
+  .admin-gate p{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+  .admin-gate input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    font-size:1rem;margin-bottom:12px;font-family:inherit}
+  .admin-gate input:focus{outline:2px solid var(--accent)}
+  .admin-table{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .row-head,.admin-row{display:grid;grid-template-columns:44px 1.4fr 1fr .9fr .9fr 1fr 60px;gap:10px;padding:12px 14px;align-items:center}
+  .row-head{background:#f2ede4;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+  .admin-row{border-top:1px solid var(--line)}
+  .admin-row input{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;font-family:inherit}
+  .admin-row input:focus{outline:2px solid var(--accent)}
+  .admin-row .emoji-in{text-align:center;font-size:1.2rem;width:44px}
+  .row-del{background:#fbeae6;border:1px solid #ecc4ba;color:#b3402f;border-radius:8px;width:34px;height:34px;
+    cursor:pointer;font-weight:700;font-size:1rem}
+  .row-del:hover{background:#f3c9c0}
+  .admin-empty{text-align:center;color:var(--muted);padding:40px}
+  .admin-hint{font-size:.82rem;color:var(--muted);margin-top:14px;background:#fff8f0;border:1px solid #f0e2d0;
+    border-radius:10px;padding:10px 12px}
+  .admin-ok{font-size:.85rem;color:var(--ok);margin:0}
+  /* Contact dialog */
+  .contact-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;display:none;align-items:flex-end;
+    justify-content:center}
+  .contact-overlay.open{display:flex}
+  .contact-modal{background:var(--panel);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:24px 22px 26px;
+    position:relative;text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:slideUp .28s cubic-bezier(.4,0,.2,1)}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @media (min-width:560px){
+    .contact-overlay{align-items:center;padding:20px}
+    .contact-modal{border-radius:18px;animation:none}
+  }
+  .contact-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;line-height:1}
+  .cm-emoji{font-size:2.4rem;margin-bottom:6px}
+  .contact-modal h2{margin:0 0 4px;font-size:1.25rem}
+  .cm-sub{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+  .contact-opt{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);
+    border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;transition:all .15s;text-align:left}
+  .contact-opt:hover{border-color:var(--accent);background:#fffbf8}
+  .co-ico{font-size:1.6rem;width:40px;height:40px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+  .co-txt b{display:block;font-size:1rem}
+  .co-txt small{color:var(--muted);font-size:.82rem}
+  .contact-copy{width:100%;border:1px dashed var(--line);background:#fff;color:var(--ink);padding:12px;border-radius:12px;
+    font-weight:600;font-size:.9rem;cursor:pointer;margin-top:4px}
+  .contact-copy:hover{border-color:var(--accent);color:var(--accent)}
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+  @media (max-width:640px){
+    .hero h1{font-size:1.45rem}
+    .hero .art{display:none}
+    .search-inline{width:100%;margin:0}
+    .search-inline input{flex:1;width:auto}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+    .card h3{font-size:.95rem}
+    .nav-search{display:none}
+    .row-head{display:none}
+    .admin-row{grid-template-columns:1fr 1fr;gap:8px}
+    .admin-row .cell-fill{grid-column:1/-1}
+    .admin-row .row-del{grid-column:1/-1;width:100%;height:38px}
+    .admin-head .admin-ok{order:-1;width:100%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <div class="brand"><span class="dot"></span>КаталогОнлайн</div>
+    <div class="nav-search"><input type="search" id="navSearch" placeholder="Поиск по товарам..." aria-label="Поиск по товарам"></div>
+    <button class="cart-btn" id="openCart" aria-haspopup="dialog">
+      Корзина <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="admin-link" id="openAdmin">⚙ Управление</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-art"></div>
+    <h1>Всё нужное — в одном месте</h1>
+    <p>Проверенные товары разных категорий: техника, для дома, одежда и не только. Добавляйте в корзину и оформляйте заказ в два клика.</p>
+    <span class="tagline">Быстрая доставка · Гарантия качества</span>
+  </section>
+
+  <div class="toolbar">
+    <div class="cats" id="cats" role="group" aria-label="Категории"></div>
+    <div class="search-inline">
+      <input type="search" id="search" placeholder="Поиск..." aria-label="Поиск по каталогу">
+      <div class="sort"><select id="sort" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="name">По названию</option></select></div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="empty" id="empty">
+    <div class="big">🔍</div>
+    <p>Ничего не найдено по вашему запросу.</p>
+    <button class="reset" id="resetFilters">Сбросить фильтры</button>
+  </div>
+
+  <div class="saved-note" id="savedNote">Заказ сохранён. Это локальная демонстрация — реальная оплата и доставка не выполняются.</div>
+</main>
+
+<footer>КаталогОнлайн · Демонстрационный интернет-магазин. Товары и цены приведены в качестве примера.</footer>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Корзина">
+  <div id="drawerCartView" style="display:flex;flex:1;flex-direction:column;min-height:0">
+    <div class="drawer-head"><h2>Корзина</h2><button class="close" id="closeDrawer" aria-label="Закрыть корзину">×</button></div>
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+      <div class="total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
+      <button class="primary-btn" id="toCheckout" disabled>Перейти к оформлению</button>
+    </div>
+  </div>
+
+  <div id="checkoutView" style="display:none;flex:1;flex-direction:column;min-height:0">
+    <div class="drawer-head"><h2>Оформление заказа</h2><button class="close" id="backToCart" aria-label="Назад в корзину">←</button></div>
+    <div class="checkout">
+      <div class="field"><label for="fName">Имя</label><input id="fName" autocomplete="name" placeholder="Как к вам обращаться"></div>
+      <div class="field"><label for="fPhone">Телефон</label><input id="fPhone" autocomplete="tel" placeholder="+7 900 000-00-00" inputmode="tel"></div>
+      <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="fAddr">Адрес доставки</label><textarea id="fAddr" placeholder="Город, улица, дом, квартира"></textarea></div>
+      <div class="order-total"><span>К оплате</span><span id="checkoutTotal">0 ₽</span></div>
+      <button class="primary-btn" id="placeOrder">Оформить заказ</button>
+      <div class="note">Демонстрация: данные не отправляются и не сохраняются в базу. Заказ записывается только локально в этом браузере.</div>
+    </div>
+  </div>
+</aside>
+
+<aside class="admin-panel" id="adminPanel" role="dialog" aria-modal="true" aria-label="Управление товарами">
+  <div class="admin-in" id="adminGate">
+    <div class="admin-gate">
+      <h2>Панель управления</h2>
+      <p>Введите пароль, чтобы редактировать товары и цены.</p>
+      <input type="password" id="adminPass" placeholder="Пароль" aria-label="Пароль">
+      <button class="primary-btn" id="loginBtn">Войти</button>
+    </div>
+  </div>
+
+  <div class="admin-in" id="adminWorkspace" style="display:none">
+    <div class="admin-head">
+      <h1>Управление товарами</h1>
+      <p class="admin-ok" id="adminSaved" style="display:none">Изменения сохранены</p>
+      <div class="right">
+        <button class="admin-btn ghost" id="addRow">+ Добавить товар</button>
+        <button class="admin-btn" id="saveAdmin">Сохранить</button>
+        <button class="admin-btn ghost" id="closeAdmin">Закрыть</button>
+      </div>
+    </div>
+
+    <div class="admin-table">
+      <div class="row-head">
+        <span></span><span>Название</span><span>Категория</span><span>Цена, ₽</span><span>Старая, ₽</span><span>Остаток</span><span></span>
+      </div>
+      <div id="adminRows"></div>
+      <div class="admin-empty" id="adminEmpty">Товаров нет</div>
+    </div>
+
+    <p class="admin-hint">Изменения сохраняются в этом браузере (localStorage). Для входа используйте пароль: <b>admin</b>. Это демонстрационная защита — она не заменяет полноценную аутентификацию.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="contact-overlay" id="contactOverlay">
+  <div class="contact-modal" role="dialog" aria-modal="true" aria-label="Связаться с продавцом">
+    <button class="contact-close" id="contactClose" aria-label="Закрыть">×</button>
+    <div class="cm-emoji" id="cmEmoji">📦</div>
+    <h2 id="cmTitle">Написать продавцу</h2>
+    <p class="cm-sub" id="cmSub">Выберите удобный способ связи</p>
+    <a class="contact-opt" id="optTg" target="_blank" rel="noopener">
+      <span class="co-ico">✈️</span>
+      <span class="co-txt"><b>Telegram</b><small>Написать в Telegram</small></span>
+    </a>
+    <a class="contact-opt" id="optMax" target="_blank" rel="noopener">
+      <span class="co-ico">💬</span>
+      <span class="co-txt"><b>MAX</b><small>+7 902 176-44-69</small></span>
+    </a>
+    <button class="contact-copy" id="optCopyMax">Скопировать номер для MAX</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PRODUCTS=[];
+  var CATS=[];
+  var cart={}; // id -> qty
+  var state={cat:"all",q:"",sort:"default"};
+  var ADMIN_PASS="admin";
+  var SELLER={tg:"Fatui7",maxTel:"+79021764469",maxUrl:""};
+
+  var DEFAULT_PRODUCTS=[
+    {id:1,name:"Смартфон Nova X2",cat:"Электроника",price:32990,old:36990,emoji:"📱",stock:8,desc:"6.7\" AMOLED, 128 ГБ, камера 50 МП"},
+    {id:2,name:"Ноутбук ProBook 14",cat:"Электроника",price:64990,old:69990,emoji:"💻",stock:5,desc:"14\", Ryzen 7, 16 ГБ / 512 ГБ SSD"},
+    {id:3,name:"Наушники SoundOne",cat:"Электроника",price:4990,old:5990,emoji:"🎧",stock:20,desc:"Беспроводные, активное шумоподавление"},
+    {id:4,name:"Умные часы FitPulse",cat:"Электроника",price:8990,emoji:"⌚",stock:12,desc:"Мониторинг пульса, сна и активности"},
+    {id:5,name:"Кожаный кошелёк",cat:"Аксессуары",price:2490,emoji:"👝",stock:15,desc:"Натуральная кожа, 8 отделений"},
+    {id:6,name:"Рюкзак CityPack",cat:"Аксессуары",price:3490,old:3990,emoji:"🎒",stock:10,desc:"Водоотталкивающий, отсек для ноутбука 15.6\""},
+    {id:7,name:"Кроссовки RunGo",cat:"Одежда и обувь",price:7990,emoji:"👟",stock:6,desc:"Лёгкие, дышащая сетка, размеры 39–45"},
+    {id:8,name:"Худи Oversize",cat:"Одежда и обувь",price:2990,emoji:"🧥",stock:18,desc:"Мягкий хлопок, размеры S–XXL"},
+    {id:9,name:"Костюм спортивный Flex",cat:"Одежда и обувь",price:6490,emoji:"👕",stock:9,desc:"Двухкомплектный, тёплый и удобный"},
+    {id:10,name:"Кофемашина EspressoHome",cat:"Для дома",price:24990,old:28990,emoji:"☕",stock:4,desc:"15 бар, встроенный капучинатор"},
+    {id:11,name:"Светильник Aurora",cat:"Для дома",price:3990,emoji:"💡",stock:14,desc:"Регулировка яркости, тёплый свет"},
+    {id:12,name:"Набор посуды Ceramica",cat:"Для дома",price:5490,emoji:"🍽",stock:7,desc:"24 предмета, керамика, для посудомойки"}
+  ];
+  PRODUCTS=DEFAULT_PRODUCTS.slice();
+
+  function loadProducts(){
+    var src=localStorage.getItem("products");
+    if(src){try{var d=JSON.parse(src);if(Array.isArray(d)&&d.length)PRODUCTS=d;}catch(e){}}
+  }
+  function saveProducts(){try{localStorage.setItem("products",JSON.stringify(PRODUCTS));}catch(e){}}
+
+  function init(){
+    loadProducts();
+    PRODUCTS.forEach(function(p){if(CATS.indexOf(p.cat)<0)CATS.push(p.cat);});
+    renderCats();
+    render();
+    loadCart();
+    var src=localStorage.getItem("cart"); 
+    if(src){try{cart=JSON.parse(src)||{};}catch(e){}}
+    updateCartUI();
+    bindEvents();
+  }
+
+  function bindEvents(){
+    document.getElementById("openCart").onclick=openCart;
+    document.getElementById("closeDrawer").onclick=closeCart;
+    document.getElementById("overlay").onclick=closeCart;
+    document.getElementById("toCheckout").onclick=showCheckout;
+    document.getElementById("backToCart").onclick=showCartView;
+    document.getElementById("placeOrder").onclick=placeOrder;
+    document.getElementById("resetFilters").onclick=resetFilters;
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCart();});
+    document.getElementById("search").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();render();});
+    document.getElementById("navSearch").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();document.getElementById("search").value=e.target.value;render();});
+    document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
+    document.getElementById("openAdmin").onclick=openAdmin;
+    document.getElementById("loginBtn").onclick=doLogin;
+    document.getElementById("adminPass").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin();});
+    document.getElementById("closeAdmin").onclick=closeAdmin;
+    document.getElementById("addRow").onclick=function(){PRODUCTS.push({id:nextId(),name:"Новый товар",cat:"Разное",price:1000,old:null,emoji:"🛍",stock:10,desc:"Описание товара"});renderAdminRows();toast("Товар добавлен в список");};
+    document.getElementById("saveAdmin").onclick=saveAdmin;
+    document.getElementById("contactClose").onclick=closeContact;
+    document.getElementById("contactOverlay").addEventListener("click",function(e){if(e.target.id==="contactOverlay")closeContact();});
+    document.getElementById("optTg").onclick=function(e){e.preventDefault();contactVia("tg");};
+    document.getElementById("optMax").onclick=function(e){e.preventDefault();contactVia("max");};
+    document.getElementById("optCopyMax").onclick=function(e){e.preventDefault();copyMaxNumber();};
+  }
+
+  function renderCats(){
+    var el=document.getElementById("cats");
+    var html='<button class="chip active" data-cat="all">Все</button>';
+    CATS.forEach(function(c){html+='<button class="chip" data-cat="'+c+'">'+c+'</button>';});
+    el.innerHTML=html;
+    el.querySelectorAll(".chip").forEach(function(btn){
+      btn.onclick=function(){
+        el.querySelectorAll(".chip").forEach(function(b){b.classList.remove("active");});
+        btn.classList.add("active");
+        state.cat=btn.dataset.cat;render();
+      };
+    });
+  }
+
+  function filteredList(){
+    var list=PRODUCTS.slice();
+    if(state.cat!=="all")list=list.filter(function(p){return p.cat===state.cat;});
+    if(state.q)list=list.filter(function(p){return (p.name+" "+p.cat+" "+p.desc).toLowerCase().indexOf(state.q)>=0;});
+    if(state.sort==="price-asc")list.sort(function(a,b){return a.price-b.price;});
+    else if(state.sort==="price-desc")list.sort(function(a,b){return b.price-a.price;});
+    else if(state.sort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name,"ru");});
+    return list;
+  }
+
+  function render(){
+    var grid=document.getElementById("grid");
+    var list=filteredList();
+    document.getElementById("empty").classList.toggle("visible",list.length===0);
+    if(list.length===0){grid.innerHTML="";return;}
+    var html="";
+    list.forEach(function(p){
+      var sold=p.stock<=0;
+      var inCart=cart[p.id]||0;
+      html+='<div class="card">'
+        +'<div class="thumb">'+(p.old?'<span class="badge">Скидка</span>':'')+'<span>'+p.emoji+'</span>'+(sold?'<div class="sold">Нет в наличии</div>':'')+'</div>'
+        +'<div class="body">'
+        +'<span class="cat">'+p.cat+'</span>'
+        +'<h3>'+p.name+'</h3>'
+        +'<p class="desc">'+p.desc+'</p>'
+        +'<div class="row">'
+        +'<span class="price">'+(p.old?'<span class="old">'+fmt(p.old)+'</span>':'')+fmt(p.price)+'</span>'
+        +(sold?'<button class="add" disabled>Нет в наличии</button>'
+             :(inCart>0?'<button class="add" data-id="'+p.id+'" data-action="add">Добавить · '+inCart+'</button>'
+                        :'<button class="add" data-id="'+p.id+'" data-action="add">В корзину</button>'))
+        +'</div>'
+        +'<button class="contact-btn" data-contact="'+p.id+'" type="button">Написать продавцу</button>'
+        +'</div></div></div>';
+    });
+    grid.innerHTML=html;
+    grid.querySelectorAll(".add[data-action]").forEach(function(btn){
+      btn.onclick=function(e){
+        e.stopPropagation();
+        var id=parseInt(btn.dataset.id,10);
+        var p=PRODUCTS.find(function(x){return x.id===id;});
+        if(!p)return;
+        var cur=cart[id]||0;
+        if(cur>=p.stock)return;
+        cart[id]=cur+1;saveCart();updateCartUI();toast(p.name+" добавлен в корзину");
+      };
+    });
+    grid.querySelectorAll(".contact-btn").forEach(function(btn){
+      btn.onclick=function(e){
+        e.stopPropagation();
+        var id=parseInt(btn.dataset.contact,10);
+        var p=PRODUCTS.find(function(x){return x.id===id;});
+        openContact(p||null);
+      };
+    });
+  }
+
+  function openCart(){renderCart();document.getElementById("drawer").classList.add("open");document.getElementById("overlay").classList.add("open");}
+  function closeCart(){document.getElementById("drawer").classList.remove("open");document.getElementById("overlay").classList.remove("open");}
+
+  function renderCart(){
+    var body=document.getElementById("cartBody");
+    var keys=Object.keys(cart).filter(function(k){return cart[k]>0;});
+    if(keys.length===0){
+      body.innerHTML='<div class="empty-cart"><div class="big">🛒</div><p>Корзина пуста. Добавьте что-нибудь из каталога.</p></div>';
+      document.getElementById("cartTotal").textContent="0 ₽";
+      document.getElementById("toCheckout").disabled=true;
+      return;
+    }
+    var html="";var total=0;
+    keys.forEach(function(k){
+      var id=parseInt(k,10);
+      var p=PRODUCTS.find(function(x){return x.id===id;});if(!p)return;
+      var q=cart[k];total+=p.price*q;
+      html+='<div class="cart-item">'
+        +'<div class="t">'+p.emoji+'</div>'
+        +'<div class="info"><div class="n">'+p.name+'</div><div class="c">'+finish(p)+'</div>'
+        +'<div class="qty"><button data-id="'+id+'" data-act="dec" aria-label="Уменьшить">−</button><span class="v">'+q+'</span>'
+        +'<button data-id="'+id+'" data-act="inc" aria-label="Увеличить">+</button></div></div>'
+        +'<div class="sub">'+fmt(p.price*q)+'</div></div>';
+    });
+    body.innerHTML=html;
+    document.getElementById("cartTotal").textContent=fmt(total);
+    document.getElementById("toCheckout").disabled=false;
+    body.querySelectorAll("button[data-act]").forEach(function(btn){
+      btn.onclick=function(){
+        var id=parseInt(btn.dataset.id,10);var act=btn.dataset.act;
+        var p=PRODUCTS.find(function(x){return x.id===id;});
+        if(act==="inc"){if((cart[id]||0)<p.stock)cart[id]=(cart[id]||0)+1;}
+        else{cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];}
+        saveCart();updateCartUI();renderCart();
+      };
+    });
+  }
+
+  function updateCartUI(){
+    var count=Object.keys(cart).reduce(function(s,k){return s+cart[k];},0);
+    var el=document.getElementById("cartCount");
+    el.textContent=count;el.style.display=count>0?"flex":"none";
+  }
+
+  function saveCart(){
+    try{localStorage.setItem("cart",JSON.stringify(cart));}catch(e){}
+  }
+  function loadCart(){}
+
+  function finish(p){return p.cat+" · "+p.price.toLocaleString("ru-RU")+" ₽"+(p.stock?'':' — распродано');}
+  function fmt(n){return n.toLocaleString("ru-RU")+" ₽";}
+
+  function cartTotalSum(){
+    return Object.keys(cart).reduce(function(s,k){
+      var p=PRODUCTS.find(function(x){return x.id===parseInt(k,10);});
+      return p?s+p.price*cart[k]:s;
+    },0);
+  }
+
+  function showCheckout(){
+    document.getElementById("drawerCartView").style.display="none";
+    document.getElementById("checkoutView").style.display="flex";
+    document.getElementById("checkoutTotal").textContent=fmt(cartTotalSum());
+  }
+  function showCartView(){
+    document.getElementById("checkoutView").style.display="none";
+    document.getElementById("drawerCartView").style.display="flex";
+    renderCart();
+  }
+
+  function placeOrder(){
+    var name=document.getElementById("fName").value.trim();
+    var phone=document.getElementById("fPhone").value.trim();
+    var addr=document.getElementById("fAddr").value.trim();
+    if(!name||!phone||!addr){toast("Заполните имя, телефон и адрес");return;}
+    if(!validPhone(phone)){toast("Проверьте номер телефона");return;}
+    document.getElementById("savedNote").classList.add("visible");
+    cart={};saveCart();updateCartUI();
+    document.getElementById("fName").value="";document.getElementById("fPhone").value="";
+    document.getElementById("fEmail").value="";document.getElementById("fAddr").value="";
+    closeCart();
+    showCartView();
+    render();
+    document.getElementById("savedNote").scrollIntoView({behavior:"smooth",block:"center"});
+    toast("Спасибо! Заказ оформлен (демо)");
+  }
+
+  function validPhone(p){
+    var d=p.replace(/\D/g,"");
+    return d.length>=10&&d.length<=12;
+  }
+
+  function resetFilters(){
+    state={cat:"all",q:"",sort:"default"};
+    document.getElementById("cats").querySelector(".chip.active")&&document.getElementById("cats").querySelector(".chip.active").classList.remove("active");
+    document.querySelector('[data-cat="all"]').classList.add("active");
+    document.getElementById("search").value="";
+    document.getElementById("navSearch").value="";
+    document.getElementById("sort").value="default";
+    render();
+  }
+
+  var tT=null;
+  function toast(msg){
+    var t=document.getElementById("toast");
+    t.textContent=msg;t.classList.add("show");
+    clearTimeout(tT);
+    tT=setTimeout(function(){t.classList.remove("show");},2200);
+  }
+
+  /* --- Admin panel --- */
+  function nextId(){
+    var m=1;
+    PRODUCTS.forEach(function(p){if(p.id>=m)m=p.id+1;});
+    return m;
+  }
+  function refreshCats(){
+    var seen={};
+    PRODUCTS.forEach(function(p){if(p.cat&&!seen[p.cat])seen[p.cat]=1;});
+    CATS=Object.keys(seen);
+  }
+  function openAdmin(){
+    var unlocked=sessionStorage.getItem("adminOk");
+    if(unlocked==="1"){showWorkspace();}
+    else{
+      document.getElementById("adminGate").style.display="block";
+      document.getElementById("adminWorkspace").style.display="none";
+      document.getElementById("adminPass").value="";
+    }
+    document.getElementById("adminPanel").classList.add("open");
+    if(!(unlocked==="1"))setTimeout(function(){document.getElementById("adminPass").focus();},50);
+  }
+  function closeAdmin(){document.getElementById("adminPanel").classList.remove("open");}
+  function doLogin(){
+    var v=document.getElementById("adminPass").value;
+    if(v===ADMIN_PASS){
+      sessionStorage.setItem("adminOk","1");
+      showWorkspace();
+      toast("Добро пожаловать в панель управления");
+    }else{
+      toast("Неверный пароль");
+      document.getElementById("adminPass").value="";
+      document.getElementById("adminPass").focus();
+    }
+  }
+  function showWorkspace(){
+    document.getElementById("adminGate").style.display="none";
+    document.getElementById("adminWorkspace").style.display="block";
+    renderAdminRows();
+  }
+  function renderAdminRows(){
+    var box=document.getElementById("adminRows");
+    document.getElementById("adminEmpty").style.display=PRODUCTS.length?"none":"block";
+    if(!PRODUCTS.length){box.innerHTML="";return;}
+    var html="";
+    PRODUCTS.forEach(function(p){
+      html+='<div class="admin-row" data-id="'+p.id+'">'
+        +'<input class="emoji-in" data-f="emoji" value="'+esc(p.emoji)+'" title="Эмодзи" aria-label="Эмодзи">'
+        +'<input class="cell-fill" data-f="name" value="'+esc(p.name)+'" aria-label="Название">'
+        +'<input data-f="cat" value="'+esc(p.cat)+'" aria-label="Категория">'
+        +'<input data-f="price" type="number" min="0" value="'+p.price+'" aria-label="Цена">'
+        +'<input data-f="old" type="number" min="0" value="'+(p.old||"")+'" aria-label="Старая цена">'
+        +'<input data-f="stock" type="number" min="0" value="'+p.stock+'" aria-label="Остаток">'
+        +'<button class="row-del" data-del="'+p.id+'" aria-label="Удалить товар">×</button>'
+        +'</div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll(".row-del").forEach(function(btn){
+      btn.onclick=function(){
+        var id=parseInt(btn.dataset.del,10);
+        PRODUCTS=PRODUCTS.filter(function(p){return p.id!==id;});
+        deleteCartItem(id);
+        renderAdminRows();toast("Товар удалён");
+      };
+    });
+  }
+  function deleteCartItem(id){
+    if(cart[id]){delete cart[id];saveCart();updateCartUI();}
+  }
+  function esc(s){
+    if(s==null)return"";
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function saveAdmin(){
+    var rows=document.querySelectorAll("#adminRows .admin-row");
+    var any=false;
+    rows.forEach(function(row){
+      var id=parseInt(row.dataset.id,10);
+      var p=PRODUCTS.find(function(x){return x.id===id;});
+      if(!p)return;
+      var vals={};
+      row.querySelectorAll("[data-f]").forEach(function(inp){
+        var f=inp.dataset.f;vals[f]=inp.value.trim();
+      });
+      var newPrice=parseFloat(vals.price);if(isNaN(newPrice)||newPrice<0)newPrice=p.price;
+      var newOld=vals.old===""?null:parseFloat(vals.old);if(newOld!=null&&(isNaN(newOld)||newOld<0))newOld=p.old;
+      var newStock=parseInt(vals.stock,10);if(isNaN(newStock)||newStock<0)newStock=0;
+      var changed=false;
+      if(vals.name&&vals.name!==p.name){p.name=vals.name;changed=true;}
+      if(vals.cat&&vals.cat!==p.cat){p.cat=vals.cat;changed=true;}
+      if(vals.emoji&&vals.emoji!==p.emoji){p.emoji=vals.emoji;changed=true;}
+      if(vals.desc&&vals.desc!==p.desc){p.desc=vals.desc;changed=true;}
+      if(newPrice!==p.price){p.price=newPrice;changed=true;}
+      if(newOld!==p.old){p.old=newOld;changed=true;}
+      if(newStock!==p.stock){
+        if(cart[p.id]>newStock){cart[p.id]=newStock;}
+        p.stock=newStock;changed=true;
+      }
+      saveCart();updateCartUI();
+      if(changed)any=true;
+    });
+    refreshCats();
+    saveProducts();
+    renderCats();
+    render();
+    var ok=document.getElementById("adminSaved");
+    ok.style.display="block";
+    toast("Изменения сохранены");
+  }
+
+  /* --- Contact seller --- */
+  function openContact(p){
+    document.getElementById("cmEmoji").textContent=p&&p.emoji?p.emoji:"📦";
+    document.getElementById("cmTitle").textContent=(p?"Связаться: ":"Написать продавцу");
+    document.getElementById("cmSub").textContent=(p?p.name:"Выберите удобный способ связи");
+    document.getElementById("optTg").href="https://t.me/"+SELLER.tg;
+    var maxHref=SELLER.maxUrl?SELLER.maxUrl:"https://web.max.ru/";
+    document.getElementById("optMax").href=maxHref;
+    document.getElementById("contactOverlay").classList.add("open");
+  }
+  function closeContact(){document.getElementById("contactOverlay").classList.remove("open");}
+  function contactVia(kind){
+    var p=currentContactProduct();
+    var txt=p?("Здравствуйте! Хочу уточнить по товару «"+p.name+"»."):("Здравствуйте! Интересуют ваши товары.");
+    var msg=encodeURIComponent(txt);
+    if(kind==="tg"){
+      window.open("https://t.me/"+SELLER.tg+"?text="+msg,"_blank","noopener");
+    }else if(kind==="max"){
+      if(SELLER.maxUrl){window.open(SELLER.maxUrl,"_blank","noopener");}
+      else{copyMaxNumber();}
+    }
+    closeContact();
+  }
+  function currentContactProduct(){
+    var t=document.getElementById("cmTitle").textContent;
+    var name=document.getElementById("cmSub").textContent;
+    var p=PRODUCTS.find(function(x){return x.name===name;});
+    return p||null;
+  }
+  function copyMaxNumber(){
+    var n=SELLER.maxTel;
+    var done=function(){toast("Номер скопирован: "+n);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(n).then(done,function(){fallbackCopy(n,done);});
+    }else{fallbackCopy(n,done);}
+  }
+  function fallbackCopy(text,ok){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}document.body.removeChild(ta);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
